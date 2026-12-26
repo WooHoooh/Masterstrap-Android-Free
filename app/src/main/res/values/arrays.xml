@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="resolution_presets">
+        <item>@string/resolution_preset_native</item>
+        <item>@string/resolution_preset_75</item>
+        <item>@string/resolution_preset_50</item>
+        <item>@string/resolution_preset_custom</item>
+    </string-array>
+</resources>

@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Masterstrap Free</string>
+    <string name="main_tagline">Free FastFlags and real display resolution tools for Roblox on Android.</string>
+    <string name="all_features_free_chip">ALL FEATURES FREE</string>
+    <string name="abi_chip">ARM64-v8a ONLY</string>
+    <string name="settings_subtitle">No ads · No license keys · No paid tiers</string>
+
+    <!-- Home -->
+    <string name="main_launch_title">Save and launch Roblox</string>
+    <string name="main_launch_subtitle">Applies your FastFlags when Shizuku or root is available</string>
+    <string name="main_configure_title">Configure FastFlags</string>
+    <string name="main_configure_description">Presets, editor, import/export and backups</string>
+    <string name="main_resolution_title">Screen resolution</string>
+    <string name="main_resolution_description">Detect, switch and restore display resolution; set Roblox render resolution</string>
+    <string name="main_games_title">Game presets</string>
+    <string name="main_games_description">Curated flag sets for Rivals and a general performance profile</string>
+    <string name="main_status_title">Device and build status</string>
+    <string name="main_project_title">Masterstrap Free on GitHub</string>
+    <string name="main_project_description">Independent fork, source code and release downloads</string>
+    <string name="main_footer_note">No ads, no license keys, no paid tiers. Android ARM64 (arm64-v8a) only.</string>
+    <string name="main_unsupported_title">Unsupported device</string>
+    <string name="main_unsupported_message">Masterstrap Free only supports Android ARM64 (arm64-v8a) devices. This device reports: %1$s</string>
+    <string name="main_preparing_title">Preparing Roblox</string>
+    <string name="main_preparing_message">Saving FastFlags and checking the privileged backend…</string>
+    <string name="main_status_line">Resolution: %1$s\nBackend: %2$s\nBuild: %3$s (%4$s)</string>
+    <string name="main_backend_none">none — FastFlags save locally; install Shizuku or use root to apply them</string>
+    <string name="main_backend_shizuku">Shizuku connected</string>
+    <string name="main_backend_root">root (su) available</string>
+    <string name="main_backend_unknown">Shizuku not connected (root not checked yet)</string>
+
+    <!-- Launch -->
+    <string name="launch_not_installed_title">Roblox not installed</string>
+    <string name="launch_not_installed_message">No Roblox app found for %1$s. Install Roblox from the store, or choose the correct variant (Global or VNG) in Settings → Launcher.</string>
+    <string name="launch_open_store">Open store</string>
+    <string name="launch_not_injected_title">FastFlags were not injected</string>
+    <string name="launch_launch_failed">Roblox could not be started. %1$s</string>
+    <string name="launch_anyway">Launch anyway</string>
+    <string name="launch_no_flags_info">No FastFlags are enabled, so Roblox starts with its normal settings.</string>
+    <string name="launch_injected_info">FastFlags applied to /data/local/tmp/ClientAppSettings.json. Roblox is starting.</string>
+    <string name="launch_saved_only_info">FastFlags are saved in Masterstrap Free. Roblox is starting without them.</string>
+
+    <!-- Common -->
+    <string name="common_close">Close</string>
+    <string name="common_save">Save</string>
+    <string name="common_save_and_launch">Save and launch</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_remove">Remove</string>
+    <string name="settings_saved_toast">Saved.</string>
+    <string name="copied_to_clipboard">Copied to clipboard.</string>
+
+    <!-- Settings navigation -->
+    <string name="cat_fastflag">FastFlag</string>
+    <string name="cat_games">Game presets</string>
+    <string name="cat_resolution">Resolution</string>
+    <string name="cat_launcher">Launcher</string>
+    <string name="cat_appearance">Appearance</string>
+    <string name="cat_about">About</string>
+    <string name="page_fastflag_title">FastFlag</string>
+    <string name="page_fastflag_description">Control FastFlags and open the editor for individual flags.</string>
+    <string name="page_games_title">Game presets</string>
+    <string name="page_games_description">Choose a preset. Its flags are merged into the FastFlag Editor.</string>
+    <string name="page_resolution_title">Screen resolution</string>
+    <string name="page_resolution_description">Detect the display, switch supported modes and set custom resolutions.</string>
+    <string name="page_launcher_title">Launcher</string>
+    <string name="page_launcher_description">Choose the Roblox app and frame-rate behaviour used by Save and launch.</string>
+    <string name="page_appearance_title">Appearance</string>
+    <string name="page_appearance_description">Configure how Masterstrap Free looks and rotates.</string>
+    <string name="page_about_title">About</string>
+    <string name="page_about_description">Project identity, licences and test information.</string>
+    <string name="page_editor_title">FastFlag Editor</string>
+    <string name="page_editor_description">Add, edit, import, export, back up and delete individual FastFlags.</string>
+
+    <!-- FastFlag page -->
+    <string name="fastflag_description">Manage Roblox FastFlags on your Android device. Every preset below writes real flags into the active flag set. Open the editor to see or change exactly what will be applied.</string>
+    <string name="fastflag_editor_button_title">Open FastFlag Editor</string>
+    <string name="fastflag_editor_button_desc">Add, import, edit, export, delete and back up individual flags.</string>
+    <string name="fastflag_manage_title">Allow Masterstrap Free to manage FastFlags</string>
+    <string name="fastflag_manage_description">When off, Save and launch starts Roblox without applying any flags.</string>
+    <string name="fastflag_section_graphics">Graphics quality</string>
+    <string name="fastflag_section_performance">Mobile performance</string>
+    <string name="fastflag_section_visuals">Rendering and visual effects</string>
+    <string name="fastflag_section_interface">Interface and camera</string>
+    <string name="fastflag_msaa_title">Anti-aliasing quality (MSAA)</string>
+    <string name="fastflag_msaa_desc">Sets FIntDebugForceMSAASamples. Automatic leaves Roblox in control.</string>
+    <string name="fastflag_frm_title">FRM quality override</string>
+    <string name="fastflag_frm_desc">Sets DFIntDebugFRMQualityLevelOverride from level 1 (lowest) to 21 (highest).</string>
+    <string name="fastflag_rendering_mode_title">Rendering mode</string>
+    <string name="fastflag_rendering_mode_desc">OpenGL sets FFlagDebugGraphicsPreferOpenGL. Automatic keeps Roblox\'s renderer choice.</string>
+    <string name="fastflag_dynamic_resolution_title">Dynamic render resolution</string>
+    <string name="fastflag_dynamic_resolution_desc">Sets DFIntDebugDynamicRenderKiloPixels to cap the internal 16:9 render pixel budget while the Android UI stays at native size.</string>
+    <string name="fastflag_texture_quality_title">Texture quality</string>
+    <string name="fastflag_texture_quality_desc">Overrides Roblox texture quality with DFIntTextureQualityOverride (Low, Medium or High).</string>
+    <string name="fastflag_fps_boost_title">Low Graphic (FPS boost preset)</string>
+    <string name="fastflag_fps_boost_desc">Applies the upstream Android performance preset: DRS, MSAA 1x, no blur, no post-FX, no grass, mesh cache and Android platform flags.</string>
+    <string name="fastflag_low_poly_title">Low-poly meshes</string>
+    <string name="fastflag_low_poly_desc">Forces the lowest mesh LOD at all distances (L12, L23 and L34 switching distances = 0).</string>
+    <string name="fastflag_low_texture_title">Low-texture mode</string>
+    <string name="fastflag_low_texture_desc">Skips high-resolution texture mip levels to reduce texture memory pressure.</string>
+    <string name="fastflag_android_mesh_cache_title">Android mesh-cache optimization</string>
+    <string name="fastflag_android_mesh_cache_desc">Enables Roblox\'s Android adaptive mesh cache with a 256 MB cache size.</string>
+    <string name="fastflag_mesh_preloading_title">Mesh preloading</string>
+    <string name="fastflag_mesh_preloading_desc">Enables DFflagEnableMeshPreloading2 to reduce late-loading geometry.</string>
+    <string name="fastflag_optimize_parts_title">Optimize parts-in-part</string>
+    <string name="fastflag_optimize_parts_desc">Enables DFFlagOptimizePartsInPart for part rendering.</string>
+    <string name="fastflag_disable_shadows_title">Disable shadows</string>
+    <string name="fastflag_disable_shadows_desc">Sets the shadow-map bias override to -1 and disables the voxelizer pass.</string>
+    <string name="fastflag_disable_postfx_title">Disable post-processing</string>
+    <string name="fastflag_disable_postfx_desc">Disables bloom, blur and post-FX base pixel work.</string>
+    <string name="fastflag_disable_grass_title">Remove grass</string>
+    <string name="fastflag_disable_grass_desc">Sets the Roblox grass distance range to zero.</string>
+    <string name="fastflag_gray_sky_title">Gray sky</string>
+    <string name="fastflag_gray_sky_desc">Enables Roblox\'s debug gray-sky rendering mode (FFlagDebugSkyGray).</string>
+    <string name="fastflag_display_fps_title">Display FPS</string>
+    <string name="fastflag_display_fps_desc">Enables Roblox\'s built-in FPS counter (FFlagDebugDisplayFPS).</string>
+    <string name="fastflag_disable_gui_blur_title">Disable GUI blur</string>
+    <string name="fastflag_disable_gui_blur_desc">Sets the Roblox menu background blur intensity to zero.</string>
+    <string name="fastflag_disable_dpi_scale_title">Preserve quality with display scaling</string>
+    <string name="fastflag_disable_dpi_scale_desc">Sets DFFlagDisableDPIScale so Roblox does not lower render quality on high-DPI screens.</string>
+    <string name="fastflag_unlimited_zoom_title">Unlimited camera zoom</string>
+    <string name="fastflag_unlimited_zoom_desc">Raises the Roblox camera zoom limit (FIntCameraMaxZoomDistance).</string>
+    <string name="fastflag_allowlist_note">Note: Roblox limits local FastFlags with its allowlist. Flags that are not allowlisted may be ignored by newer Roblox builds. Flags are applied to /data/local/tmp/ClientAppSettings.json through Shizuku or root; without one of those, flags stay saved in this app only.</string>
+
+    <!-- FastFlag editor -->
+    <string name="editor_description">Manage your own FastFlags. Tap a row to edit, hold a row to delete. All flags are stored as ClientAppSettings.json.</string>
+    <string name="editor_add">Add new</string>
+    <string name="editor_import">Import JSON</string>
+    <string name="editor_export">Export JSON</string>
+    <string name="editor_copy_all">Copy all</string>
+    <string name="editor_delete_all">Delete all</string>
+    <string name="editor_backups">Backups</string>
+    <string name="editor_search_hint">Search flags</string>
+    <string name="editor_count">%1$d flags</string>
+    <string name="editor_empty">No flags yet. Add one or import a JSON file.</string>
+    <string name="editor_add_title">Add FastFlag</string>
+    <string name="editor_edit_title">Edit FastFlag</string>
+    <string name="editor_name_hint">Flag name (for example DFIntTaskSchedulerTargetFps)</string>
+    <string name="editor_value_hint">Value (true, false, number or text)</string>
+    <string name="editor_duplicate">A flag with this name already exists.</string>
+    <string name="editor_invalid_name">Flag names may contain only letters, numbers and underscores.</string>
+    <string name="editor_invalid_value">Enter a value (true, false, a number or text).</string>
+    <string name="editor_flag_saved">Flag saved.</string>
+    <string name="editor_flag_deleted">Flag deleted.</string>
+    <string name="editor_delete_flag_title">Delete flag?</string>
+    <string name="editor_delete_flag_message">Delete %1$s from the active flags?</string>
+    <string name="editor_delete_all_message">Delete all %1$d flags? This cannot be undone unless you saved a backup.</string>
+    <string name="editor_import_title">Import JSON</string>
+    <string name="editor_import_hint">Paste a ClientAppSettings.json object here…</string>
+    <string name="editor_import_from_file">From file</string>
+    <string name="editor_import_action">Import</string>
+    <string name="editor_import_replace">Replace existing</string>
+    <string name="editor_import_keep">Keep existing</string>
+    <string name="editor_import_no_flags">The JSON object does not contain any FastFlags.</string>
+    <string name="editor_import_empty">The input is empty.</string>
+    <string name="editor_import_invalid">The JSON is invalid: %1$s</string>
+    <string name="editor_import_conflicts_message">%1$d of these flags already exist. Replace their values with the imported ones?</string>
+    <string name="editor_import_done">Imported %1$d flags (%2$d new, %3$d replaced).</string>
+    <string name="editor_import_skipped">Skipped %1$d entries with unsupported values.</string>
+    <string name="editor_export_file_name">ClientAppSettings.json</string>
+    <string name="editor_export_title">Export JSON</string>
+    <string name="editor_export_choice">Copy the flags to the clipboard or save them as a ClientAppSettings.json file.</string>
+    <string name="editor_copy_action">Copy</string>
+    <string name="editor_save_file_action">Save file</string>
+    <string name="editor_saved_file">Saved to the selected file.</string>
+    <string name="editor_export_failed">Could not write the file: %1$s</string>
+    <string name="editor_read_failed">Could not read the file: %1$s</string>
+    <string name="editor_backup_title">Backups</string>
+    <string name="editor_backup_name_hint">Backup name</string>
+    <string name="editor_backup_save">Save current flags</string>
+    <string name="editor_backup_load">Load selected</string>
+    <string name="editor_backup_delete">Delete selected</string>
+    <string name="editor_backup_none">No backups yet.</string>
+    <string name="editor_backup_saved">Backup saved.</string>
+    <string name="editor_backup_loaded">Backup loaded.</string>
+    <string name="editor_backup_deleted">Backup deleted.</string>
+    <string name="editor_backup_select">Select a backup first.</string>
+
+    <!-- Game presets -->
+    <string name="games_intro">Apply a preset to merge its flags into the FastFlag Editor. Tap again to clear the preset\'s flags. Flags are written to the active flag set and applied on Save and launch when Shizuku or root is available.</string>
+    <string name="game_allgame_name">All Game</string>
+    <string name="game_allgame_badge">HOT</string>
+    <string name="game_allgame_desc">General-purpose performance preset: DRS, MSAA 1x, no blur, no post-FX, no grass, Android mesh cache, VSync and a 60 FPS target.</string>
+    <string name="game_rivals_name">Rivals</string>
+    <string name="game_rivals_badge">NO TEXTURE</string>
+    <string name="game_rivals_desc">Texture-overhead preset for Rivals: low texture override, 12 skipped mip levels, 1x MSAA, FRM level 1 and no GUI blur.</string>
+    <string name="game_apply">Apply preset</string>
+    <string name="game_clear">Clear preset</string>
+    <string name="game_active">Preset active</string>
+    <string name="game_inactive">Not applied</string>
+    <string name="game_applied_toast">Preset flags added.</string>
+    <string name="game_cleared_toast">Preset flags removed.</string>
+    <string name="game_flag_count">%1$d flags</string>
+
+    <!-- Resolution page -->
+    <string name="resolution_description">Android does not let normal apps change the display resolution directly. This page uses three real methods: the official per-window display mode API, the Android wm size command through Shizuku or root, and Roblox\'s own render-resolution FastFlag.</string>
+    <string name="resolution_current_title">Current display</string>
+    <string name="resolution_mode_title">App window display mode (no root)</string>
+    <string name="resolution_mode_help">Choose one of the display modes that Android reports for this screen. The app asks the system to use it for its window with WindowManager.LayoutParams.preferredDisplayModeId. Android treats this as a preference: some phones expose only one resolution, and the system may keep the current one.</string>
+    <string name="resolution_apply_mode">Apply mode</string>
+    <string name="resolution_reset_mode">Use system default</string>
+    <string name="resolution_custom_title">Custom display resolution (Shizuku or root)</string>
+    <string name="resolution_custom_help">Uses Android\'s official wm size command through Shizuku (wireless debugging) or root. It changes the whole display, so games such as Roblox render at the new resolution. The change is kept only if you confirm it within 10 seconds; otherwise the previous resolution is restored automatically.</string>
+    <string name="resolution_width_hint">Width</string>
+    <string name="resolution_height_hint">Height</string>
+    <string name="resolution_preset_native">Native size</string>
+    <string name="resolution_preset_75">75% size</string>
+    <string name="resolution_preset_50">50% size</string>
+    <string name="resolution_preset_custom">Custom</string>
+    <string name="resolution_apply_size">Apply resolution</string>
+    <string name="resolution_restore_size">Restore previous</string>
+    <string name="resolution_roblox_title">Roblox render resolution (FastFlag)</string>
+    <string name="resolution_roblox_help">Sets DFIntDebugDynamicRenderKiloPixels in the active FastFlags. It caps the internal 16:9 render pixel budget while the Roblox UI stays at native size. It takes effect when FastFlags are applied through Shizuku or root, and newer Roblox builds may ignore local flags that are not on their allowlist.</string>
+    <string name="resolution_apply_roblox">Save render resolution flag</string>
+    <string name="resolution_shizuku_open_setup">Get Shizuku</string>
+    <string name="resolution_shizuku_open_app">Open Shizuku</string>
+    <string name="resolution_shizuku_request">Allow Shizuku access</string>
+    <string name="resolution_shizuku_ready">Shizuku is ready</string>
+    <string name="resolution_privilege_ready_shizuku">Privileged backend: Shizuku connected.</string>
+    <string name="resolution_privilege_ready_root">Privileged backend: root (su) available.</string>
+    <string name="resolution_privilege_none">Privileged backend: not available. Install and start Shizuku (or use root) to change the system resolution.</string>
+    <string name="resolution_privilege_shizuku_not_running">Shizuku is installed but not running. Open Shizuku and start it with wireless debugging.</string>
+    <string name="resolution_privilege_shizuku_no_permission">Shizuku is running. Grant access to Masterstrap Free.</string>
+    <string name="resolution_no_privilege_title">Resolution was not changed</string>
+    <string name="resolution_no_privilege_message">Android blocks wm size for normal apps. Masterstrap Free can change the system resolution only through Shizuku or root.\n\nWithout it you can still:\n• use the app window display modes on this page;\n• set the Roblox render-resolution FastFlag (applied when flags are injected);\n• lower the resolution from Android Settings → Display → Display size / Screen resolution on devices that offer it.</string>
+    <string name="resolution_aspect_title">Aspect ratio differs from your screen</string>
+    <string name="resolution_aspect_message">%1$s is not the same shape as your screen (%2$s). The image may look stretched. Apply anyway?</string>
+    <string name="resolution_confirm_title">Keep this resolution?</string>
+    <string name="resolution_confirm_message">The display is now %1$s. Keep it? It will revert automatically in %2$d seconds.</string>
+    <string name="resolution_keep">Keep</string>
+    <string name="resolution_revert">Revert</string>
+    <string name="resolution_apply_failed">Could not apply the resolution: %1$s</string>
+    <string name="resolution_restore_failed">Could not restore the resolution: %1$s</string>
+    <string name="resolution_kept_toast">Custom resolution kept.</string>
+    <string name="resolution_reverted_toast">Previous resolution restored.</string>
+    <string name="resolution_unknown_override">not detected (needs Shizuku or root)</string>
+    <string name="resolution_continue">Continue</string>
+    <string name="resolution_checking_backend">Checking the privileged backend…</string>
+    <string name="resolution_applying">Applying %1$s. Verifying with wm size…</string>
+    <string name="resolution_reverting">Restoring the previous resolution…</string>
+    <string name="resolution_kept_status">Custom resolution %1$s is active and kept.</string>
+    <string name="resolution_reverted_status">Previous resolution restored: %1$s</string>
+    <string name="resolution_no_override_active">No system override is active. Android is using the physical screen size.</string>
+    <string name="resolution_mode_requested">Requested %1$s. Checking what Android applied…</string>
+    <string name="resolution_mode_now_using">Android is now using %1$s.</string>
+    <string name="resolution_mode_kept">Requested %1$s. Android kept %2$s — this device or system did not switch the window mode.</string>
+    <string name="resolution_mode_reset">Returned to the system default display mode selection.</string>
+    <string name="resolution_roblox_status_auto">Automatic: DFIntDebugDynamicRenderKiloPixels is not set by Masterstrap Free.</string>
+    <string name="resolution_roblox_status_fmt">Active FastFlag: DFIntDebugDynamicRenderKiloPixels = %1$s (%2$s). It is applied to Roblox on Save and launch when FastFlags are injected. Newer Roblox builds may ignore local flags that are not on their allowlist.</string>
+    <string name="resolution_roblox_saved">Render resolution flag saved to the active FastFlags.</string>
+    <string name="resolution_no_backend_status">No privileged backend. Install Shizuku or use root to change the system resolution.</string>
+    <string name="resolution_saved_custom_no_backend">Saved custom resolution: %1$s. A privileged backend is needed to check or change the system override.</string>
+    <string name="resolution_root_hint">If you use root, Masterstrap Free asks for su when you apply a resolution.</string>
+
+    <!-- Launcher page -->
+    <string name="launcher_preferred_title">Preferred Roblox app</string>
+    <string name="launcher_preferred_desc">Choose which installed Roblox app Save and launch starts and targets.</string>
+    <string name="launcher_fps_title">Framerate limit</string>
+    <string name="launcher_fps_desc">Sets DFIntTaskSchedulerTargetFps. Enter 0 to remove the cap (also disables Android VSync flag and the 240 FPS limit flag). Leave empty to remove the managed flags.</string>
+    <string name="launcher_fps_hint">Empty = off, 0 = uncapped, or a number</string>
+    <string name="launcher_install_title">Installed Roblox apps</string>
+    <string name="launcher_installed_fmt">%1$s: installed (version %2$s)</string>
+    <string name="launcher_not_installed">not installed</string>
+
+    <!-- Appearance page -->
+    <string name="appearance_theme_title">Colour theme</string>
+    <string name="appearance_theme_desc">Dark follows the original Masterstrap palette. Light uses a bright palette.</string>
+    <string name="appearance_theme_dark">Dark</string>
+    <string name="appearance_theme_light">Light</string>
+    <string name="appearance_portrait_title">Force portrait mode</string>
+    <string name="appearance_portrait_desc">Keeps Masterstrap Free in portrait orientation even if the device is rotated.</string>
+
+    <!-- About page -->
+    <string name="about_description">Masterstrap Free is an independent, fully free fork of the Masterstrap Android UI source. It is rebuilt as a complete, offline Android app for ARM64 devices.</string>
+    <string name="about_free_note">Every feature is free. There are no ads, no licence keys, no subscriptions, no billing code and no upgrade prompts. The app has no INTERNET permission.</string>
+    <string name="about_version_fmt">Version %1$s · package %2$s · ABI %3$s</string>
+    <string name="about_license_title">Licence</string>
+    <string name="about_license_text">MIT License. Copyright (c) 2026 Masterstrap (upstream UI source). Fork modifications and rebuild: Masterstrap Free contributors. The MIT licence text is included in the repository LICENSE file.</string>
+    <string name="about_open_repo">Fork repository</string>
+    <string name="about_open_upstream">Upstream UI source</string>
+    <string name="about_open_shizuku">Shizuku (free privileged shell)</string>
+    <string name="about_third_party_title">Third-party components</string>
+    <string name="about_third_party_text">AndroidX AppCompat and Material Components (Apache-2.0). Shizuku API and provider by RikkaApps (Apache-2.0). Roboto font (Apache-2.0). Flag preset values are based on the upstream Masterstrap Android README and Roblox\'s public Android client settings. No proprietary Masterstrap injection engine, ptrace code, ads SDK or licensing backend is used.</string>
+</resources>
