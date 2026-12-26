@@ -35,10 +35,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -r --ignore-unmatch \
             Extensions UI layout drawable drawable-nodpi drawable-xhdpi font mipmap-xhdpi values \
-            readme.md .github/workflows/bootstrap.yml
+            readme.md
           tar -xzf /tmp/msfree-project.tar.gz -C .
+          # GITHUB_TOKEN cannot create workflow files, so the Android build workflow
+          # is committed separately through the repository API.
+          rm -f .github/workflows/android-build.yml
           git add -A
-          git status --short | head -30
+          git status --short | head -20
           git commit -m "Rebuild as Masterstrap Free: complete free Android ARM64 app with working resolution system"
           git push origin HEAD:main
           echo "Bootstrap commit pushed: $(git rev-parse HEAD)"
