@@ -102,8 +102,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk artifacts/Masterstrap-Free-1.0.0-free-debug-arm64-v8a.apk
-          cp app/build/outputs/apk/release/app-release.apk artifacts/Masterstrap-Free-1.0.0-free-arm64-v8a.apk
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/Masterstrap-Free-1.0.1-free-debug-arm64-v8a.apk
+          cp app/build/outputs/apk/release/app-release.apk artifacts/Masterstrap-Free-1.0.1-free-arm64-v8a.apk
           cd artifacts
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -130,14 +130,14 @@ jobs:
             --notes "Automatic build from ${GITHUB_SHA} (${GITHUB_REF_NAME}).
 
           Downloads:
-          - Masterstrap-Free-1.0.0-free-arm64-v8a.apk — release build, signed with the Android debug key so it installs directly. ARM64-v8a devices only.
-          - Masterstrap-Free-1.0.0-free-debug-arm64-v8a.apk — debug build.
+          - Masterstrap-Free-1.0.1-free-arm64-v8a.apk — release build, signed with the Android debug key so it installs directly. ARM64-v8a devices only.
+          - Masterstrap-Free-1.0.1-free-debug-arm64-v8a.apk — debug build.
           - SHA256SUMS.txt — checksums.
 
           No ads, no licence keys, no paid features. No INTERNET permission."
           gh release upload latest \
-            artifacts/Masterstrap-Free-1.0.0-free-arm64-v8a.apk \
-            artifacts/Masterstrap-Free-1.0.0-free-debug-arm64-v8a.apk \
+            artifacts/Masterstrap-Free-1.0.1-free-arm64-v8a.apk \
+            artifacts/Masterstrap-Free-1.0.1-free-debug-arm64-v8a.apk \
             artifacts/SHA256SUMS.txt \
             --clobber
           echo "Release URL: https://github.com/${GITHUB_REPOSITORY}/releases/tag/latest"
