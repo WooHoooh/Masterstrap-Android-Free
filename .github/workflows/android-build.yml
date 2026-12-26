@@ -38,19 +38,29 @@ jobs:
       - name: Run version worker tests
         run: node --test
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK, NDK and CMake
+      - name: Install Android SDK packages, NDK and CMake
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install \
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          if [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "ndk;27.0.12077973" \
             "cmake;3.22.1" \
             "platform-tools"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "sdk.dir=$SDK_ROOT" > local.properties
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
@@ -79,21 +89,14 @@ jobs:
           set -euo pipefail
           apk=app/build/outputs/apk/release/app-release.apk
           test -f "$apk"
-          if command -v aapt2 >/dev/null 2>&1; then AAPT=aapt2; elif [ -x "$ANDROID_HOME/build-tools/35.0.0/aapt" ]; then AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"; else AAPT=""; fi
-          if [ -n "$AAPT" ]; then
-            if [ "$AAPT" = "aapt2" ]; then
-              "$AAPT" dump permissions "$apk" | tee /tmp/permissions.txt
-            else
-              "$AAPT" dump permissions "$apk" | tee /tmp/permissions.txt
-            fi
-            if grep -q 'android.permission.INTERNET' /tmp/permissions.txt; then
-              echo "ERROR: INTERNET permission found"
-              exit 1
-            fi
-            echo "OK: no INTERNET permission."
-          else
-            echo "aapt/aapt2 not found; skipping permission dump."
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -x "$AAPT"
+          "$AAPT" dump permissions "$apk" | tee /tmp/permissions.txt
+          if grep -q 'android.permission.INTERNET' /tmp/permissions.txt; then
+            echo "ERROR: INTERNET permission found"
+            exit 1
           fi
+          echo "OK: no INTERNET permission."
 
       - name: Prepare downloadable artifacts
         run: |
