@@ -120,10 +120,10 @@ node --test
 
 `ANDROID_HOME` must point to the SDK (or create `local.properties` with `sdk.dir=...`, which is
 gitignored). The GitHub Actions workflow `.github/workflows/android-build.yml` does the same
-steps automatically: installs JDK 17, Node 20, Android SDK, NDK and CMake, runs the worker tests,
-runs the Gradle tests, builds both APKs, verifies the APK contains only `arm64-v8a` native
-libraries and no `INTERNET` permission, uploads artifacts, and refreshes the rolling `latest`
-release on pushes to `main`.
+steps automatically: installs JDK 17, Node 20, Android SDK platform/build-tools, NDK and CMake
+with the runner's `sdkmanager`, runs the worker tests, runs the Gradle tests, builds both APKs,
+verifies the APK contains only `arm64-v8a` native libraries and no `INTERNET` permission,
+uploads artifacts, and refreshes the rolling `latest` release on pushes to `main`.
 
 ## Repository layout
 
@@ -143,6 +143,7 @@ app/src/test/java/...                 JUnit + Robolectric tests
 src/index.js, test/index.test.js, version.json, wrangler.jsonc
                                       Kept upstream Cloudflare Worker for the version manifest,
                                       updated for this fork
+package.json, package-lock.json       Upstream worker package metadata, renamed for this fork
 gradle/, gradlew, gradlew.bat         Gradle 8.9 wrapper
 ```
 
@@ -151,7 +152,7 @@ gradle/, gradlew, gradlew.bat         Gradle 8.9 wrapper
 The upstream snapshot was replaced, not patched:
 
 - **Removed** (replaced by the structured Gradle project): old flattened `Extensions/`, `UI/`,
-  `layout/`, `drawable*/`, `values/`, `font/` folders and the old `readme.md`.
+  `layout/`, `drawable*//`, `values/`, `font/` folders and the old `readme.md`.
 - **Kept and updated:** the Cloudflare version worker (`src/index.js`, `package.json`,
   `package-lock.json`, `wrangler.jsonc`) and `version.json` now point at this fork and version
   `1.0.0`; its tests were extended.
@@ -177,10 +178,19 @@ Verified locally (this fork, `./gradlew testDebugUnitTest assembleDebug assemble
   shows package `com.masterstrap.free`, version `1.0.0-free`, minSdk 26, targetSdk 35, and no
   `INTERNET` permission.
 
+**Verified in GitHub Actions** (`Android ARM64 build`, run 51893831519, commit `59c0c2ca`,
+conclusion **success**, <https://github.com/WooHoooh/Masterstrap-Android-Free/actions/runs/51893831519>):
+SDK/NDK/CMake install, `node --test` (8/8), `./gradlew testDebugUnitTest` (36/36),
+`assembleDebug assembleRelease`, the ARM64-only APK check, the no-INTERNET-permission check,
+artifact upload (`masterstrap-free-arm64-v8a`), and the rolling `latest` release with both APKs
+and `SHA256SUMS.txt`. The release APKs were downloaded again from the public release URL and
+re-checked here: checksums match, the only native library is `lib/arm64-v8a/libmasterstrap_abi.so`,
+badging shows `com.masterstrap.free` / `1.0.0-free` / minSdk 26 / targetSdk 35, and the
+permission list has no `INTERNET`.
+
 **Not tested here (no Android device or emulator is available in the build environment):**
 real-device installation, app startup on hardware, launching Global/VNG Roblox, actual FastFlag
 injection into Roblox, Shizuku/root commands (`wm size`, `su`, `am force-stop`), real resolution
 switches, rendering after a switch, display-mode switching on hardware, and aspect-ratio
 behaviour on different physical screens. The code paths are implemented and unit-tested where
-possible, but they must be checked on a real ARM64 device with and without Shizuku/root. The
-GitHub Actions run on this fork builds the APKs and runs the same tests in CI.
+possible, but they must be checked on a real ARM64 device with and without Shizuku/root.
