@@ -1,0 +1,140 @@
+name: Android ARM64 build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ARM64-v8a APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js for the version worker tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run version worker tests
+        run: node --test
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK, NDK and CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.0.12077973" \
+            "cmake;3.22.1" \
+            "platform-tools"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Run unit and Robolectric tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Build debug and release APKs
+        run: ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease
+
+      - name: Verify the APK is ARM64-v8a only
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$apk"
+          unzip -l "$apk" | tee /tmp/apk-list.txt
+          grep -q 'lib/arm64-v8a/libmasterstrap_abi.so' /tmp/apk-list.txt
+          if grep -E 'lib/(armeabi|armeabi-v7a|x86|x86_64|mips|mips64|riscv64)/' /tmp/apk-list.txt; then
+            echo "ERROR: non-ARM64 native libraries found"
+            exit 1
+          fi
+          echo "OK: APK contains only arm64-v8a native code."
+
+      - name: Check APK does not request INTERNET permission
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -f "$apk"
+          if command -v aapt2 >/dev/null 2>&1; then AAPT=aapt2; elif [ -x "$ANDROID_HOME/build-tools/35.0.0/aapt" ]; then AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"; else AAPT=""; fi
+          if [ -n "$AAPT" ]; then
+            if [ "$AAPT" = "aapt2" ]; then
+              "$AAPT" dump permissions "$apk" | tee /tmp/permissions.txt
+            else
+              "$AAPT" dump permissions "$apk" | tee /tmp/permissions.txt
+            fi
+            if grep -q 'android.permission.INTERNET' /tmp/permissions.txt; then
+              echo "ERROR: INTERNET permission found"
+              exit 1
+            fi
+            echo "OK: no INTERNET permission."
+          else
+            echo "aapt/aapt2 not found; skipping permission dump."
+          fi
+
+      - name: Prepare downloadable artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/Masterstrap-Free-1.0.0-free-debug-arm64-v8a.apk
+          cp app/build/outputs/apk/release/app-release.apk artifacts/Masterstrap-Free-1.0.0-free-arm64-v8a.apk
+          cd artifacts
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -la
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: masterstrap-free-arm64-v8a
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish rolling GitHub release (main and version tags)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest \
+            --target "$GITHUB_SHA" \
+            --title "Masterstrap Free — latest ARM64 build" \
+            --notes "Automatic build from ${GITHUB_SHA} (${GITHUB_REF_NAME}).
+
+          Downloads:
+          - Masterstrap-Free-1.0.0-free-arm64-v8a.apk — release build, signed with the Android debug key so it installs directly. ARM64-v8a devices only.
+          - Masterstrap-Free-1.0.0-free-debug-arm64-v8a.apk — debug build.
+          - SHA256SUMS.txt — checksums.
+
+          No ads, no licence keys, no paid features. No INTERNET permission."
+          gh release upload latest \
+            artifacts/Masterstrap-Free-1.0.0-free-arm64-v8a.apk \
+            artifacts/Masterstrap-Free-1.0.0-free-debug-arm64-v8a.apk \
+            artifacts/SHA256SUMS.txt \
+            --clobber
+          echo "Release URL: https://github.com/${GITHUB_REPOSITORY}/releases/tag/latest"
