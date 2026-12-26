@@ -9,7 +9,7 @@ test("version.json endpoint returns uncached version JSON", async () => {
   const body = await response.json();
 
   assert.equal(response.status, 200);
-  assert.equal(body.version, "1.0.0");
+  assert.equal(body.version, "1.0.1");
   assert.match(response.headers.get("cache-control"), /no-store/);
   assert.equal(
     body.download_url,
@@ -22,7 +22,7 @@ test("legacy version endpoint remains available", async () => {
   const body = await response.json();
 
   assert.equal(response.status, 200);
-  assert.equal(body.version, "1.0.0");
+  assert.equal(body.version, "1.0.1");
 });
 
 test("root and /version return the same manifest", async () => {

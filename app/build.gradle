@@ -11,8 +11,8 @@ android {
         applicationId 'com.masterstrap.free'
         minSdk 26
         targetSdk 35
-        versionCode 10000
-        versionName '1.0.0-free'
+        versionCode 10001
+        versionName '1.0.1-free'
 
         // ARM64-v8a is the only supported ABI. The tiny JNI guard library below
         // makes the APK installable only on ARM64 devices.

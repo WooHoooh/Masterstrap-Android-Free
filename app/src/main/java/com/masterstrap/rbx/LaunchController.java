@@ -114,10 +114,15 @@ public final class LaunchController {
                 // Force-stop so the next start reads the fresh client settings.
                 executor.run("am force-stop " + pkg + " 2>/dev/null || true", 10000);
             } else {
-                warning = "FastFlags were saved inside Masterstrap Free, but Android does not let a normal app write to Roblox.\n\n"
-                        + "To apply them, install and start Shizuku (wireless debugging) or use root, then use Save and launch again. "
+                String detail = result.output.trim();
+                if (detail.isEmpty()) {
+                    detail = "unknown error";
+                }
+                warning = "FastFlags were saved inside Masterstrap Free, but writing " + FLAGS_TMP_PATH + " failed.\n\n"
+                        + "Roblox will start without custom flags.\n\n"
+                        + "Check that Shizuku is running and allowed for Masterstrap Free, or use root, then try Save and launch again. "
                         + "You can also export ClientAppSettings.json from the FastFlag Editor.\n\n"
-                        + "Roblox will start without custom flags.\n\nDetails: " + result.output.trim();
+                        + "Details: " + detail;
                 info = app.getString(R.string.launch_saved_only_info);
             }
         }

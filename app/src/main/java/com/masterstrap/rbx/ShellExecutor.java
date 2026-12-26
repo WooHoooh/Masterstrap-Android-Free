@@ -8,12 +8,15 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import rikka.shizuku.Shizuku;
+import rikka.shizuku.ShizukuRemoteProcess;
 
 /**
  * Runs shell commands with elevated privileges, either through Shizuku (recommended, adb
@@ -23,19 +26,9 @@ import rikka.shizuku.Shizuku;
 public final class ShellExecutor {
 
     public enum Backend {
-        ROOT("root"),
-        SHIZUKU("Shizuku"),
-        NONE("none");
-
-        private final String label;
-
-        Backend(String label) {
-            this.label = label;
-        }
-
-        public String label() {
-            return label;
-        }
+        ROOT,
+        SHIZUKU,
+        NONE
     }
 
     public static final class Result {
@@ -53,17 +46,20 @@ public final class ShellExecutor {
     private static final String RC_MARK = "__MS_RC_";
     private static final String RC_END = "__";
 
+    /**
+     * Chunk size for file writes. 16K characters stay below 80K characters even if every
+     * character is an apostrophe (5x shell quoting), far below the 1 MB binder limit.
+     */
+    private static final int WRITE_CHUNK_CHARS = 16 * 1024;
+
     private static volatile boolean rootProbed;
     private static volatile boolean rootAvailable;
 
-    private final Context context;
-
-    private ShellExecutor(Context context) {
-        this.context = context;
+    private ShellExecutor() {
     }
 
     public static ShellExecutor get(Context context) {
-        return new ShellExecutor(context.getApplicationContext());
+        return new ShellExecutor();
     }
 
     // ---- Shizuku helpers (safe against missing binder) ----
@@ -169,10 +165,6 @@ public final class ShellExecutor {
 
     // ---- Command execution ----
 
-    public Result run(String script) {
-        return run(script, 20000);
-    }
-
     public Result run(String script, long timeoutMs) {
         Backend backend = detectBackend();
         if (backend == Backend.SHIZUKU) {
@@ -223,43 +215,53 @@ public final class ShellExecutor {
         }
         String quotedPath = shellQuote(path);
         String tmp = quotedPath + ".msnew";
-        String writeCommand = "cat > " + tmp;
-        Result write;
-        if (backend == Backend.SHIZUKU) {
-            write = runShizukuWithStdin(writeCommand, content);
-        } else {
-            write = runRootWithStdin(writeCommand, content);
+        // Both backends get the content inside printf commands. Shizuku's remote stdin pipe is
+        // held by the Shizuku server and may never see EOF, so "cat > file" fed through stdin
+        // can hang; commands avoid that and use one tested code path for root and Shizuku.
+        boolean shizuku = backend == Backend.SHIZUKU;
+        Result last = new Result(true, "", 0);
+        for (String command : buildWriteCommands(tmp, content)) {
+            last = shizuku ? runShizuku(command, 15000) : runRoot(command, 15000);
+            if (!last.ok) {
+                return last;
+            }
         }
-        if (!write.ok) {
-            return write;
-        }
-        String finish = "mv -f " + tmp + " " + quotedPath + " && chmod " + mode + " " + quotedPath
+        String finish = buildFinishCommand(tmp, quotedPath, mode);
+        return shizuku ? runShizuku(finish, 15000) : runRoot(finish, 15000);
+    }
+
+    /** Moves the new file into place, sets its mode and checks that it is not empty. */
+    static String buildFinishCommand(String quotedTmp, String quotedPath, String mode) {
+        return "mv -f " + quotedTmp + " " + quotedPath + " && chmod " + mode + " " + quotedPath
                 + " && test -s " + quotedPath;
-        if (backend == Backend.SHIZUKU) {
-            return runShizuku(finish, 15000);
-        }
-        return runRoot(finish, 15000);
     }
 
-    private Result runRootWithStdin(String command, String stdin) {
-        try {
-            Process process = new ProcessBuilder("su", "-c", command).redirectErrorStream(true).start();
-            return runProcess(process, stdin, 15000);
-        } catch (Exception error) {
-            return new Result(false, "su failed: " + error.getMessage(), -1);
-        }
+    /**
+     * Builds the shell commands that write {@code content} to {@code quotedTmp}. Each command
+     * stays small so the command array fits in one Shizuku binder transaction, and no command
+     * needs stdin. The first command truncates the file, the next ones append.
+     */
+    static List<String> buildWriteCommands(String quotedTmp, String content) {
+        String text = content == null ? "" : content;
+        List<String> commands = new ArrayList<>();
+        int offset = 0;
+        boolean first = true;
+        do {
+            int end = Math.min(text.length(), offset + WRITE_CHUNK_CHARS);
+            if (end < text.length() && end > offset
+                    && Character.isHighSurrogate(text.charAt(end - 1))) {
+                // Do not split a UTF-16 surrogate pair between two commands.
+                end--;
+            }
+            String chunk = text.substring(offset, end);
+            commands.add("printf '%s' " + shellQuote(chunk) + (first ? " > " : " >> ") + quotedTmp);
+            offset = end;
+            first = false;
+        } while (offset < text.length());
+        return commands;
     }
 
-    private Result runShizukuWithStdin(String command, String stdin) {
-        try {
-            Process process = newShizukuProcess("sh", "-c", "{ " + command + "\n} 2>&1");
-            return runProcess(process, stdin, 15000);
-        } catch (Throwable error) {
-            return new Result(false, "Shizuku failed: " + error, -1);
-        }
-    }
-
-    private static Result runProcess(Process process, String stdin, long timeoutMs) {
+    static Result runProcess(Process process, String stdin, long timeoutMs) {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<String> reader = executor.submit(() -> readAll(process.getInputStream()));
         try {
@@ -273,38 +275,71 @@ public final class ShellExecutor {
             }
             boolean finished;
             try {
-                finished = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS);
+                finished = waitForExit(process, timeoutMs);
             } catch (InterruptedException error) {
                 Thread.currentThread().interrupt();
                 finished = false;
             }
             if (!finished) {
-                process.destroy();
+                destroyQuietly(process);
             }
             String raw;
             try {
-                raw = reader.get(finished ? 1500 : 300, TimeUnit.MILLISECONDS);
+                raw = reader.get(finished ? 2000 : 1000, TimeUnit.MILLISECONDS);
             } catch (Exception error) {
                 raw = "";
+            }
+            if (!finished && raw.trim().isEmpty()) {
+                raw = "Timed out after " + timeoutMs + " ms";
             }
             int exit = -1;
             if (finished) {
                 try {
                     exit = process.exitValue();
-                } catch (IllegalThreadStateException ignored) {
-                    // Keep -1.
+                } catch (RuntimeException ignored) {
+                    // Keep -1. ShizukuRemoteProcess.exitValue() throws while a process is alive.
                 }
             }
-            executor.shutdownNow();
             return parseResult(raw, exit, finished);
         } catch (Exception error) {
+            destroyQuietly(process);
+            return new Result(false, "Command failed: " + describe(error), -1);
+        } finally {
             executor.shutdownNow();
-            try {
-                process.destroy();
-            } catch (Exception ignored) {
-            }
-            return new Result(false, "Command failed: " + error.getMessage(), -1);
         }
+    }
+
+    /**
+     * Waits until the process exits or the timeout expires.
+     *
+     * <p>Shizuku's {@link Process} implementation ({@link ShizukuRemoteProcess}) does not
+     * override {@link Process#waitFor(long, TimeUnit)}. The default method polls
+     * {@code exitValue()}, but the Shizuku server throws
+     * {@code IllegalThreadStateException("process hasn't exited")} for a running process, and
+     * that exception reaches the app as a plain {@code RuntimeException}. Every Shizuku command
+     * therefore failed at once with "process hasn't exited". Shizuku exposes its own timed wait
+     * ({@code waitForTimeout}), which is used for remote processes.</p>
+     *
+     * @return true if the process exited before the timeout, false on timeout
+     */
+    static boolean waitForExit(Process process, long timeoutMs) throws InterruptedException {
+        if (process instanceof ShizukuRemoteProcess) {
+            return ((ShizukuRemoteProcess) process).waitForTimeout(timeoutMs, TimeUnit.MILLISECONDS);
+        }
+        return process.waitFor(timeoutMs, TimeUnit.MILLISECONDS);
+    }
+
+    private static void destroyQuietly(Process process) {
+        try {
+            process.destroy();
+        } catch (Throwable ignored) {
+            // The process may already be gone, or the remote binder may be dead.
+        }
+    }
+
+    private static String describe(Exception error) {
+        String message = error.getMessage();
+        return message == null || message.isEmpty() ? error.toString() : message;
     }
 
     private static String readAll(InputStream in) {

@@ -8,7 +8,7 @@ installable Android app for **ARM64 (arm64-v8a) devices only**.
 
 - **Fork:** <https://github.com/WooHoooh/Masterstrap-Android-Free>
 - **Package:** `com.masterstrap.free` (source package `com.masterstrap.rbx`)
-- **Version:** `1.0.0-free` (versionCode 10000)
+- **Version:** `1.0.1-free` (versionCode 10001)
 - **Min Android:** 8.0 (API 26), target/compile SDK 35
 - **ABI:** `arm64-v8a` only
 
@@ -90,7 +90,12 @@ app and a dialog says they were not injected.
 ## Download
 
 - **Rolling release:** <https://github.com/WooHoooh/Masterstrap-Android-Free/releases/latest>
-  (`Masterstrap-Free-1.0.0-free-arm64-v8a.apk`, updated on every push to `main` by the workflow).
+  (`Masterstrap-Free-1.0.1-free-arm64-v8a.apk`, updated on every push to `main` by the workflow).
+- **What changed in `1.0.1-free`:** fixed Shizuku command execution. Every command through
+  Shizuku failed at once with "process hasn't exited" because the app used the Java default
+  timed wait, which breaks on Shizuku remote processes. The app now uses Shizuku's own timed
+  wait. This fixes `Save and launch` flag injection and the `wm size` resolution commands when
+  Shizuku is connected.
 - **Actions artifacts:** every run of the `Android ARM64 build` workflow uploads
   `masterstrap-free-arm64-v8a` containing the release APK, the debug APK and `SHA256SUMS.txt`.
 - **Build it yourself:** run the workflow from the Actions tab (`workflow_dispatch`), or build
@@ -152,10 +157,10 @@ gradle/, gradlew, gradlew.bat         Gradle 8.9 wrapper
 The upstream snapshot was replaced, not patched:
 
 - **Removed** (replaced by the structured Gradle project): old flattened `Extensions/`, `UI/`,
-  `layout/`, `drawable*//`, `values/`, `font/` folders and the old `readme.md`.
+  `layout/`, `drawable*/`, `values/`, `font/` folders and the old `readme.md`.
 - **Kept and updated:** the Cloudflare version worker (`src/index.js`, `package.json`,
   `package-lock.json`, `wrangler.jsonc`) and `version.json` now point at this fork and version
-  `1.0.0`; its tests were extended.
+  `1.0.1`; its tests were extended.
 - **Added:** complete Android Gradle project, manifest, ARM64-only JNI guard, all Java sources
   and UI, resources, tests, Gradle wrapper, `README.md`, `NOTICE.md`, `LICENSE` (MIT, copied
   from upstream), and `.github/workflows/android-build.yml`.
@@ -168,25 +173,29 @@ The upstream snapshot was replaced, not patched:
 
 Verified locally (this fork, `./gradlew testDebugUnitTest assembleDebug assembleRelease`):
 
-- **36 unit and Robolectric tests pass**, covering FastFlag JSON parsing/encoding/normalization,
+- **50 unit and Robolectric tests pass**, covering FastFlag JSON parsing/encoding/normalization,
   flag store persistence, import conflict handling, backups, every FastFlag view-model control,
   both game presets, frame-rate limit flags, theme/orientation settings, custom resolution
   validation and aspect warnings, `wm size` parsing, the ARM64 guard, the home screen, settings
   navigation across all pages, back handling, editor search, and game preset application.
+  `ShellExecutorTest` (14 tests) checks process timeouts, RC parsing, the chunked `printf`
+  file-write commands and their `mv`/`chmod`/`test -s` finish step in a real shell, and full
+  `runProcess` runs against a fake Shizuku remote process (stdout, exit code, timeout and
+  destroy) whose `exitValue()` throws "process hasn't exited" while the command runs, like
+  the real Shizuku server does.
 - **8 version-worker tests pass** (`node --test`).
 - **APK checks:** both APKs contain only `lib/arm64-v8a/libmasterstrap_abi.so`; release badging
-  shows package `com.masterstrap.free`, version `1.0.0-free`, minSdk 26, targetSdk 35, and no
+  shows package `com.masterstrap.free`, version `1.0.1-free`, minSdk 26, targetSdk 35, and no
   `INTERNET` permission.
 
-**Verified in GitHub Actions** (`Android ARM64 build`, run 51893831519, commit `59c0c2ca`,
-conclusion **success**, <https://github.com/WooHoooh/Masterstrap-Android-Free/actions/runs/51893831519>):
-SDK/NDK/CMake install, `node --test` (8/8), `./gradlew testDebugUnitTest` (36/36),
+**Verified in GitHub Actions** (`Android ARM64 build` workflow, push to `main`): SDK/NDK/CMake
+install, `node --test` (8/8), `./gradlew testDebugUnitTest` (50/50),
 `assembleDebug assembleRelease`, the ARM64-only APK check, the no-INTERNET-permission check,
 artifact upload (`masterstrap-free-arm64-v8a`), and the rolling `latest` release with both APKs
-and `SHA256SUMS.txt`. The release APKs were downloaded again from the public release URL and
-re-checked here: checksums match, the only native library is `lib/arm64-v8a/libmasterstrap_abi.so`,
-badging shows `com.masterstrap.free` / `1.0.0-free` / minSdk 26 / targetSdk 35, and the
-permission list has no `INTERNET`.
+and `SHA256SUMS.txt`. The release APKs are checked again from the public release URL: the
+checksums match `SHA256SUMS.txt`, the only native library is
+`lib/arm64-v8a/libmasterstrap_abi.so`, badging shows `com.masterstrap.free` / `1.0.1-free` /
+minSdk 26 / targetSdk 35, and the permission list has no `INTERNET`.
 
 **Not tested here (no Android device or emulator is available in the build environment):**
 real-device installation, app startup on hardware, launching Global/VNG Roblox, actual FastFlag
